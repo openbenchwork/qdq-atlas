@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qdq-atlas"
+version = "0.1.0"
+description = "Exact CPU quantization disagreement maps for ONNX Runtime and OpenVINO"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<4"
+authors = [{ name = "Moy Yuan" }]
+keywords = ["quantization", "onnx", "onnxruntime", "openvino", "qdq", "testing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "numpy==2.5.5",
+    "onnx==1.24.0",
+]
+
+[project.urls]
+Repository = "https://github.com/openbenchwork/qdq-atlas"
+Issues = "https://github.com/openbenchwork/qdq-atlas/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+runtimes = [
+    "onnxruntime==1.32.0",
+    "openvino==2026.5.1",
+]
+
+[project.scripts]
+qdq-atlas = "qdq_atlas.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "live: test needs onnxruntime and openvino CPU runtimes installed",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
