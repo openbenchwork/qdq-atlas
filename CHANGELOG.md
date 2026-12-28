@@ -4,6 +4,18 @@
 
 Initial public release.
 
+### Retroactive gate (2026-12-28)
+
+- Added `GATE.md`, `experiments/check_gate.py`, checked-in `reports/gate.json`,
+  and `tests/test_gate.py` (6 offline freshness/tamper/missing tests).
+- Gate result: `gate_passed = true`, all 6 local success criteria passed, 0/2
+  kill criteria triggered, 0 evidence mismatches (160 configs; 36 candidate
+  QLinearMul configs; 48 known ORT Add configs; 96 known OpenVINO configs;
+  64 clean controls; 0 engine errors; 0 unexplained maps; 0 unfused ORT diffs).
+- External adoption/maintainer/"already public" clauses removed; local
+  thresholds unchanged. The 500-configuration kill threshold is evaluated only
+  on checked-in evidence (160 configs), not non-checked-in exploratory sweeps.
+
 ### Added
 
 - **Exact QDQ reference engine** (`src/qdq_atlas/reference.py`): integer/dyadic
@@ -45,10 +57,11 @@ Initial public release.
   - 12 per-axis configs show ORT exact but OpenVINO shifted (`alt`).
 - **Documentation**: `README.md`, `docs/methodology.md`, `AGENTS.md`,
   `reports/findings.md`.
-- **Tests**: 22 tests (18 offline unit/model/reference/reporting/CLI tests +
-  4 live runtime tests including full-atlas success).
-- **CI**: `unit` job (ruff + offline tests) and `live` job (pinned runtimes,
-  live tests, full atlas generation to a temp directory).
+- **Tests**: 28 tests (24 offline unit/model/reference/reporting/CLI/gate
+  tests + 4 live runtime tests including full-atlas success).
+- **CI**: `unit` job (ruff + offline tests + gate freshness check) and `live`
+  job (pinned runtimes, live tests, full atlas generation to a temp directory,
+  fresh-atlas gate check).
 
 ### Notes
 

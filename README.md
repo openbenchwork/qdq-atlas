@@ -32,6 +32,19 @@ NumPy 2.5.5, Python 3.12.13, CPU Intel Core Ultra 5 235T (x86-64).
 | Runtime maps unexplained by exact reference or alternative formula | **0** |
 | Engine / runtime errors | **0** |
 
+### Local gate
+
+Retroactive gate under [`GATE.md`](GATE.md) (2026-12-28): external adoption,
+maintainer-acceptance, and "already documented in public reports" clauses are
+removed; local thresholds are unchanged. `experiments/check_gate.py` recomputes
+all observations from checked-in evidence/configs and writes
+[`reports/gate.json`](reports/gate.json). Current result: **`gate_passed = true`**
+(6/6 success criteria, 2/2 kill criteria not triggered, 0 evidence mismatches,
+0 engine errors). The QLinearMul finding remains a **candidate**, explicitly
+not maintainer-confirmed. The 500-config kill threshold is evaluated only on
+checked-in evidence (160 configurations), so exploratory non-checked-in sweeps
+do not count toward it.
+
 Config families: `single` 72, `broadcast` 16, `int8` 24, two-stage `chain` 32,
 `per_axis` 16. Dtypes: `uint8` (0..255) and `int8` (−128..127). Opsets: 13,
 19, 21. All scales are exact powers of two, so the reference map is computed
@@ -98,8 +111,12 @@ Requires Python 3.12+, [`uv`](https://docs.astral.sh/uv/), CPU only.
 ```bash
 uv sync --extra dev --extra runtimes
 uv run ruff check .
-uv run pytest -q -m "not live"       # 18 offline tests (no runtimes needed)
+uv run pytest -q -m "not live"       # 24 offline tests (no runtimes needed)
 uv run pytest -q -m live             # 4 live runtime tests
+
+# Recompute/freshness-check the local gate from checked-in evidence
+uv run python experiments/check_gate.py --output reports/gate.json
+uv run python experiments/check_gate.py --check
 
 # Regenerate the checked-in 160-configuration atlas (~4 seconds)
 uv run python experiments/run_atlas.py --output-dir reports
@@ -164,6 +181,8 @@ print(exact_reference_map(cfg)[257])  # 1 at pair index (1,1)
    - `summary.csv` — one row per configuration with diff counts and witnesses.
    - `summary.md` — criteria, family/classification tables, targeted witnesses.
    - `findings.md` — narrative report, prior art, honesty and limitations.
+   - `gate.json` — local retroactive gate recomputed from the checked-in
+     evidence rows/configs with file/map evidence hashes.
 
 Methodology details: [`docs/methodology.md`](docs/methodology.md).
 
@@ -179,6 +198,8 @@ Methodology details: [`docs/methodology.md`](docs/methodology.md).
 No upstream issues or PRs were filed. Reports are for human review.
 The `QLinearMul` finding should be triaged as an operator-specific instance of
 the known fused-rounding class unless maintainers confirm it separately.
+Local gate criteria and recomputed results are in [`GATE.md`](GATE.md) and
+[`reports/gate.json`](reports/gate.json).
 
 ## Prior art
 
@@ -231,6 +252,7 @@ the known fused-rounding class unless maintainers confirm it separately.
 ## Repository layout
 
 ```text
+GATE.md           retroactive local gate criteria (external clauses removed)
 src/qdq_atlas/
   configs.py      160 configurations, params validation, manifest
   reference.py    exact dyadic/rational reference + alt/spec hypotheses
@@ -241,10 +263,11 @@ src/qdq_atlas/
   cli.py          qdq-atlas list|map|run
 experiments/
   run_atlas.py    regenerate checked-in reports/maps
+  check_gate.py   recompute local gate from checked-in evidence -> gate.json
 reports/
-  config-maps.json|summary.csv|summary.md|maps.npz|findings.md
+  config-maps.json|summary.csv|summary.md|maps.npz|findings.md|gate.json
 docs/methodology.md
-tests/            18 offline + 4 live tests
+tests/            24 offline (incl. 6 gate) + 4 live tests
 ```
 
 ## License

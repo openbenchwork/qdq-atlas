@@ -245,6 +245,12 @@ hypothesis map. A clean config has `witness: null`.
 `success` requires all of the above. The output-map export is separate from
 criteria: `--no-maps` omits `maps.npz` but still evaluates all configs.
 
+The retroactive release gate in `GATE.md` / `experiments/check_gate.py` checks
+the local measurable parts of these criteria plus checked-in evidence integrity
+(recomputed exact reference/alt maps, model hashes, map hashes/diffs, and
+summary/criteria consistency), writing `reports/gate.json`; external adoption
+or maintainer clauses are excluded.
+
 ## Published map files
 
 `reports/config-maps.json`:
@@ -277,16 +283,18 @@ totals, and targeted witnesses. `reports/findings.md` is narrative analysis.
 - Checked-in reports were regenerated with
   `uv run python experiments/run_atlas.py --output-dir reports` on 2026-12-27
   and take ~4 s on the host.
-- Offline tests (`pytest -q -m "not live"`, 18 tests) cover config
+- Offline tests (`pytest -q -m "not live"`, 24 tests) cover config
   validation, exact vs `Fraction` reference samples across all families,
   round-half-even edge cases, model structure/feeds, ONNX
   `ReferenceEvaluator` agreement on opset-21 configs, synthetic criteria logic,
-  report export and CLI input errors.
+  report export, CLI input errors, and gate freshness/tamper/missing
+  fail-closed checks.
 - Live tests (`pytest -q -m live`, 4 tests) verify the QLinearMul and
   QLinearAdd witnesses, per-axis ORT/OV disagreement, and full-atlas criteria
   success (160 configs).
-- CI runs an offline `unit` job and a `live` job that installs the pinned
-  runtimes, runs live tests, and regenerates the atlas into a temp directory.
+- CI runs an offline `unit` job (with gate freshness) and a `live` job that
+  installs the pinned runtimes, runs live tests, regenerates the atlas into a
+  temp directory, and runs the gate on that regenerated atlas.
 
 ## Limitations
 

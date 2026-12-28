@@ -1,0 +1,187 @@
+{
+  "all_success_passed": true,
+  "criteria": [
+    {
+      "description": "Checked-in atlas publishes at least 100 configuration maps.",
+      "id": "published_config_maps",
+      "observed": 160,
+      "passed": true,
+      "threshold": ">= 100 configurations"
+    },
+    {
+      "description": "Every config covers all 65,536 ordered pairs per channel with all 7 required exact maps present; recomputed reference/alt maps, ONNX model hashes, per-map hashes/diffs/classifications, summary, and criteria match checked-in evidence with zero mismatches.",
+      "id": "exhaustive_domain_and_evidence_integrity",
+      "observed": {
+        "coverage_compliant_configs": 160,
+        "evidence_mismatches": 0,
+        "total_configs": 160,
+        "verified_configs": 160
+      },
+      "passed": true,
+      "threshold": "all checked-in configs verified; evidence mismatches == 0"
+    },
+    {
+      "description": "No runtime, shape, or dtype engine errors in checked-in evidence.",
+      "id": "zero_engine_errors",
+      "observed": 0,
+      "passed": true,
+      "threshold": "engine errors == 0"
+    },
+    {
+      "description": "Every runtime difference is explained by the spec/alt formula hypotheses and unfused ORT (ORT_DISABLE_ALL, ORT_ENABLE_BASIC) equals the exact reference on all configs.",
+      "id": "maps_explained_and_unfused_ort_exact",
+      "observed": {
+        "unexplained_runtime_maps": 0,
+        "unfused_ort_diff_cells": 0
+      },
+      "passed": true,
+      "threshold": "unexplained runtime maps == 0; unfused ORT differing cells == 0"
+    },
+    {
+      "description": "At least one checked-in config whose ops are only Mul has fused ORT differing from exact reference and matching alt exactly while unfused ORT is exact (local candidate, not maintainer-confirmed).",
+      "id": "candidate_qlinear_mul_discrepancy",
+      "observed": 36,
+      "passed": true,
+      "threshold": ">= 1 candidate configs"
+    },
+    {
+      "description": "Known ORT Add tie-rounding class, known OpenVINO QuantizeLinear alt class, and clean controls are all present in checked-in evidence.",
+      "id": "known_prior_art_and_clean_controls",
+      "observed": {
+        "clean_control_configs": 64,
+        "known_openvino_configs": 96,
+        "known_ort_add_configs": 48
+      },
+      "passed": true,
+      "threshold": "ORT Add >= 1; OpenVINO >= 1; clean controls >= 1"
+    }
+  ],
+  "criteria_source": "GATE.md (retro-gate of original proposal local measurable criteria; external adoption/maintainer clauses removed)",
+  "errors": [],
+  "evidence": {
+    "inputs": {
+      "config-maps.json": {
+        "bytes": 661191,
+        "file": "config-maps.json",
+        "sha256": "8a4c6dbd23b1c667bf630172037f37757dd884ffd07464e6e8d2df9d3413a0e0"
+      },
+      "maps.npz": {
+        "bytes": 3135506,
+        "file": "maps.npz",
+        "sha256": "2bde7c2a7aef2d10d16f937a0361d295ccbfc21e846ce9520f9a5a61cf92e842"
+      }
+    },
+    "map_arrays": {
+      "aggregate_sha256": "867a0347e3f2330ef5faf5192606d8902b41d377caa522c2edad21bf09e878d0",
+      "count": 1120
+    },
+    "source_files": {
+      "experiments/check_gate.py": {
+        "bytes": 33051,
+        "sha256": "b8c485ef4c7d46dd3b4f7700669bb43f67f2497987a7acfa1375c6d421ff75a8"
+      },
+      "src/qdq_atlas/configs.py": {
+        "bytes": 11686,
+        "sha256": "7231a596e998b443c53b18ceafd76dc99149b36e406d7fcf074c5175132fd442"
+      },
+      "src/qdq_atlas/model.py": {
+        "bytes": 5063,
+        "sha256": "b9fce5839b461ec3191635d90d8ccf18d7002f2636a849316189453092251435"
+      },
+      "src/qdq_atlas/reference.py": {
+        "bytes": 6918,
+        "sha256": "4a4f381cad194caad007bcf9154d5526262135a8aaa70d00f730a785ec4e54d7"
+      }
+    }
+  },
+  "evidence_mismatch_details": [],
+  "evidence_mismatches": 0,
+  "gate_passed": true,
+  "kill_criteria": [
+    {
+      "description": "Kill if after >= 500 checked-in configurations all observed differences are already documented/known (no candidate undocumented discrepancy).",
+      "id": "kill_all_differences_known_after_500",
+      "observed": {
+        "candidate_qlinear_mul_configs": 36,
+        "checked_in_configs": 160
+      },
+      "threshold": ">= 500 checked-in configs and candidate count == 0",
+      "triggered": false
+    },
+    {
+      "description": "Kill if valid checked-in evidence has zero candidate QLinearMul discrepancies (all differences are known prior-art classes only).",
+      "id": "kill_no_candidate_discrepancy",
+      "observed": {
+        "candidate_qlinear_mul_configs": 36,
+        "checked_in_configs": 160
+      },
+      "threshold": "valid evidence and candidate count == 0",
+      "triggered": false
+    }
+  ],
+  "kill_triggered": false,
+  "observations": {
+    "candidate_qlinear_mul_configs": 36,
+    "candidate_qlinear_mul_ids": [
+      "broadcast-mul-u8-o13-tie-odd",
+      "broadcast-mul-u8-o13-tie-odd-inputzp",
+      "broadcast-mul-u8-o21-tie-odd",
+      "broadcast-mul-u8-o21-tie-odd-inputzp",
+      "chain-mulmul-u8-o13-both-odd",
+      "chain-mulmul-u8-o13-final-odd",
+      "chain-mulmul-u8-o13-mid-odd",
+      "chain-mulmul-u8-o21-both-odd",
+      "chain-mulmul-u8-o21-final-odd",
+      "chain-mulmul-u8-o21-mid-odd",
+      "int8-mul-i8-o13-asym-odd",
+      "int8-mul-i8-o13-odd-neg",
+      "int8-mul-i8-o13-odd-pos",
+      "int8-mul-i8-o13-saturate-odd",
+      "int8-mul-i8-o21-asym-odd",
+      "int8-mul-i8-o21-odd-neg",
+      "int8-mul-i8-o21-odd-pos",
+      "int8-mul-i8-o21-saturate-odd",
+      "single-mul-u8-o13-highzp-odd",
+      "single-mul-u8-o13-tie-odd",
+      "single-mul-u8-o13-tie-odd-3",
+      "single-mul-u8-o13-tie-odd-asym",
+      "single-mul-u8-o13-tie-odd-inputzp",
+      "single-mul-u8-o13-tie-odd-quarter",
+      "single-mul-u8-o19-highzp-odd",
+      "single-mul-u8-o19-tie-odd",
+      "single-mul-u8-o19-tie-odd-3",
+      "single-mul-u8-o19-tie-odd-asym",
+      "single-mul-u8-o19-tie-odd-inputzp",
+      "single-mul-u8-o19-tie-odd-quarter",
+      "single-mul-u8-o21-highzp-odd",
+      "single-mul-u8-o21-tie-odd",
+      "single-mul-u8-o21-tie-odd-3",
+      "single-mul-u8-o21-tie-odd-asym",
+      "single-mul-u8-o21-tie-odd-inputzp",
+      "single-mul-u8-o21-tie-odd-quarter"
+    ],
+    "classifications": {
+      "clean": 64,
+      "openvino_only_rounding": 12,
+      "ort_and_openvino_rounding": 84
+    },
+    "clean_control_configs": 64,
+    "configs": 160,
+    "coverage_compliant_configs": 160,
+    "engine_errors": 0,
+    "evidence_mismatches": 0,
+    "families": {
+      "broadcast": 16,
+      "chain": 32,
+      "int8": 24,
+      "per_axis": 16,
+      "single": 72
+    },
+    "known_openvino_configs": 96,
+    "known_ort_add_configs": 48,
+    "unexplained_runtime_maps": 0,
+    "unfused_ort_diff_cells": 0,
+    "verified_configs": 160
+  },
+  "project": "qdq-atlas"
+}
